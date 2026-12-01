@@ -1,0 +1,8 @@
+name: AntiAFKZS
+version: '${version}'
+
+main: io.turbo.antiAFKZS.AntiAFK
+api-version: '26.3'
+load: POSTWORLD
+
+authors: [ TurboMaxe ]
