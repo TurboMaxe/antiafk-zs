@@ -6,6 +6,8 @@ import io.turbo.antiAFKZS.config.Config;
 import io.turbo.antiAFKZS.config.types.IgnoredPlayer;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.Placeholder;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
@@ -13,6 +15,7 @@ import org.incendo.cloud.annotations.Permission;
 import org.incendo.cloud.paper.util.sender.Source;
 
 import java.time.Duration;
+import java.util.Collection;
 
 @Command("antiafk")
 public class AntiAFKCommand {
@@ -39,17 +42,27 @@ public class AntiAFKCommand {
     @Command("list")
     @Permission("antiafk.list")
     public void list(Source source) {
-        Component message = Component.text("<blue>Players</blue>:");
-        Component result = null;
         source.source().sendMessage(prefixed("Indexing all online players..."));
+
+        Component result = mini("<blue>Players</blue>:");
+
         for (Player player : Bukkit.getOnlinePlayers()) {
-           Long timeSpentForPlayer = Duration.ofMillis(System.currentTimeMillis() - AntiAFKService.instance.timer(player)).toMinutes();
-           if (Config.i().getIgnoredPlayers().contains(IgnoredPlayer.of(player.getName()))) {
-               result = message.append(mini("<newline>Player %s - AFK Time spent: %d (minutes) <yellow>(This player is Ignored from AntiAFK!)</yellow>".formatted(player.getName(), timeSpentForPlayer)));
-               continue;
-           }
-            result = message.append(mini("<newline>Player %s - AFK Time spent: %d (minutes)".formatted(player.getName(), timeSpentForPlayer)));
+            long minutes = Duration.ofMillis(
+                    System.currentTimeMillis() - AntiAFKService.instance.timer(player)
+            ).toMinutes();
+
+            boolean ignored = Config.i().getIgnoredPlayers().contains(IgnoredPlayer.of(player.getName()));
+
+            String message = ignored ? "<newline>Player <name> - AFK Time spent: <minutes> (minutes) <yellow>(This player is Ignored from AntiAFK!)</yellow>"
+                    : "<newline>Player <name> - AFK Time spent: <minutes> (minutes)";
+
+            result = result.append(AntiAFK.mini.deserialize(
+                    message,
+                    Placeholder.unparsed("name", player.getName()),
+                    Placeholder.unparsed("minutes", String.valueOf(minutes))
+            ));
         }
-        if (result != null) source.source().sendMessage(result);
+
+        source.source().sendMessage(result);
     }
 }
