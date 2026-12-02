@@ -4,7 +4,6 @@ import io.turbo.antiAFKZS.command.CommandService;
 import io.turbo.antiAFKZS.config.Config;
 import net.kyori.adventure.text.minimessage.MiniMessage;
 import org.bukkit.Bukkit;
-import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class AntiAFK extends JavaPlugin {
@@ -24,9 +23,8 @@ public final class AntiAFK extends JavaPlugin {
     public void onEnable() {
         Bukkit.getConsoleSender().sendMessage("Started AntiAFK 1.0.0");
         CommandService.instance.configure();
-        AntiAFKService service = AntiAFKService.instance;
-        service.configure();
+        AntiAFKService.instance.configure();
         Config.i().save();
-        getServer().getPluginManager().registerEvents(service, this);
+        getServer().getPluginManager().registerEvents(AntiAFKService.instance, this);
     }
 }
