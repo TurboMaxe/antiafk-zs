@@ -1,5 +1,6 @@
 package io.turbo.antiAFKZS.config;
 
+import de.exlll.configlib.Comment;
 import de.exlll.configlib.Configuration;
 import de.exlll.configlib.NameFormatters;
 import de.exlll.configlib.YamlConfigurationProperties;
@@ -29,8 +30,10 @@ public class Config {
             .setNameFormatter(NameFormatters.LOWER_KEBAB_CASE)
             .header(CONFIG_HEADER).build();
 
-   public List<IgnoredPlayer> ignoredPlayers = List.of(new IgnoredPlayer("Notch", UUID.fromString("67")));
+   @Comment("What players should be ignored by the Anti-AFK thread.")
+   public List<IgnoredPlayer> ignoredPlayers = List.of(new IgnoredPlayer("Notch"));
 
+    @Comment("Max afk length before a player gets kicked.")
    public TimerLength afkLength = new TimerLength(1, TimeUnit.HOURS);
 
    public List<IgnoredPlayer> getIgnoredPlayers() {
